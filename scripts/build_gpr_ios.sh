@@ -33,7 +33,9 @@ with open(path, "r", encoding="utf-8") as f:
     text = f.read()
 target = "typedef float float_t;"
 replacement = """/* VELOX_APPLE_FLOAT_T_PATCH */
-#if !defined(__APPLE__)
+#if defined(__APPLE__)
+#include <math.h>
+#else
 typedef float float_t;
 #endif"""
 if target in text:
@@ -57,10 +59,9 @@ cmake -S "$SRC_DIR" -B "$BUILD_DIR" \
   -DCMAKE_OSX_SYSROOT="$IOS_SDK_PATH" \
   -DCMAKE_OSX_ARCHITECTURES=arm64 \
   -DCMAKE_OSX_DEPLOYMENT_TARGET=17.0 \
-  -DNEON=1 \
   -DCMAKE_CXX_STANDARD=14 \
   -DCMAKE_C_FLAGS="-std=c99 -Wno-everything" \
-  -DCMAKE_CXX_FLAGS="-stdlib=libc++ -Wno-everything"
+  -DCMAKE_CXX_FLAGS="-std=c++14 -stdlib=libc++ -Wno-everything"
 
 TARGETS=(
   gpr_sdk
