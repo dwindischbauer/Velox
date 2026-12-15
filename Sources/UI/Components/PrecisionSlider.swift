@@ -32,8 +32,8 @@ struct PrecisionSlider: View {
 
             GeometryReader { geo in
                 let width = max(geo.size.width, 1)
-                let norm = normalized(value)
-                let zeroNorm = normalized(defaultValue)
+                let norm = CGFloat(normalized(value))
+                let zeroNorm = CGFloat(normalized(defaultValue))
                 let thumbX = norm * width
                 let zeroX = zeroNorm * width
 
@@ -91,7 +91,7 @@ struct PrecisionSlider: View {
                 .gesture(
                     DragGesture(minimumDistance: 0)
                         .onChanged { gesture in
-                            let ratio = min(max(gesture.location.x / width, 0), 1)
+                            let ratio = Double(min(max(gesture.location.x / width, 0), 1))
                             var raw = range.lowerBound + ratio * (range.upperBound - range.lowerBound)
                             if let step, step > 0 {
                                 raw = (raw / step).rounded() * step

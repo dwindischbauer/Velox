@@ -57,13 +57,13 @@ final class GoProBLEManager: NSObject {
     var isWiFiAPEnabled: Bool = false
     var passwordCopiedBanner: Bool = false
 
-    private var centralManager: CBCentralManager!
-    private var peripherals: [UUID: CBPeripheral] = [:]
-    private var activePeripheral: CBPeripheral?
-    private var commandCharacteristic: CBCharacteristic?
-    private var ssidCharacteristic: CBCharacteristic?
-    private var passwordCharacteristic: CBCharacteristic?
-    private var pendingScanAfterPowerOn = false
+    @ObservationIgnored private var centralManager: CBCentralManager!
+    @ObservationIgnored private var peripherals: [UUID: CBPeripheral] = [:]
+    @ObservationIgnored private var activePeripheral: CBPeripheral?
+    @ObservationIgnored private var commandCharacteristic: CBCharacteristic?
+    @ObservationIgnored private var ssidCharacteristic: CBCharacteristic?
+    @ObservationIgnored private var passwordCharacteristic: CBCharacteristic?
+    @ObservationIgnored private var pendingScanAfterPowerOn = false
 
     override init() {
         super.init()

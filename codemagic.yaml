@@ -9,6 +9,13 @@ workflows:
       - name: Install build tools
         script: |
           brew install xcodegen cmake || true
+      - name: Install Metal toolchain
+        script: |
+          # Since Xcode 26 the Metal compiler is a separate download
+          if ! xcrun metal --version >/dev/null 2>&1; then
+            xcodebuild -downloadComponent MetalToolchain
+          fi
+          xcrun metal --version
       - name: Build GoPro GPR SDK for iOS arm64
         script: |
           chmod +x scripts/build_gpr_ios.sh

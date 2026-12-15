@@ -63,11 +63,15 @@ cmake -S "$SRC_DIR" -B "$BUILD_DIR" \
   -DCMAKE_C_FLAGS="-std=c99 -Wno-everything" \
   -DCMAKE_CXX_FLAGS="-std=c++14 -stdlib=libc++ -Wno-everything"
 
+# gpr_sdk is compiled with GPR_WRITING=1 and GPR_JPEG_AVAILABLE=1, so gpr.cpp
+# references vc5_encoder and tiny_jpeg even though Velox only decodes.
 TARGETS=(
   gpr_sdk
   common
   vc5_common
   vc5_decoder
+  vc5_encoder
+  tiny_jpeg
   dng_sdk
   xmp_core
   expat_lib

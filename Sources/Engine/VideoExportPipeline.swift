@@ -52,11 +52,12 @@ final class VideoExportPipeline {
     static let shared = VideoExportPipeline()
     private init() {}
 
-    func makeLivePreviewPlayerItem(
+    // Not actor-isolated: AVFoundation calls the filter handler on background queues.
+    private func makeComposition(
         asset: AVAsset,
         renderState: VideoRenderState
-    ) async throws -> AVPlayerItem {
-        let composition = try await AVVideoComposition.videoComposition(
+    ) async throws -> AVVideoComposition {
+        try await AVVideoComposition.videoComposition(
             with: asset,
             applyingCIFiltersWithHandler: { request in
                 let source = request.sourceImage.clampedToExtent()
@@ -73,6 +74,14 @@ final class VideoExportPipeline {
                 )
             }
         )
+    }
+
+    @MainActor
+    func makeLivePreviewPlayerItem(
+        asset: AVAsset,
+        renderState: VideoRenderState
+    ) async throws -> AVPlayerItem {
+        let composition = try await makeComposition(asset: asset, renderState: renderState)
         let item = AVPlayerItem(asset: asset)
         item.videoComposition = composition
         return item
@@ -93,24 +102,9 @@ final class VideoExportPipeline {
         }
 
         let asset = AVURLAsset(url: sourceURL)
-        let snapshotParams = parameters
-        let snapshotLuts = luts
-
-        let composition = try await AVVideoComposition.videoComposition(
-            with: asset,
-            applyingCIFiltersWithHandler: { request in
-                let source = request.sourceImage.clampedToExtent()
-                let rendered = ImageProcessingPipeline.shared.render(
-                    source: source,
-                    parameters: snapshotParams,
-                    luts: snapshotLuts,
-                    includeCrop: false
-                )
-                request.finish(
-                    with: rendered.cropped(to: request.sourceImage.extent),
-                    context: ImageProcessingPipeline.shared.ciContext
-                )
-            }
+        let composition = try await makeComposition(
+            asset: asset,
+            renderState: VideoRenderState(parameters: parameters, luts: luts)
         )
 
         guard let exportSession = AVAssetExportSession(asset: asset, presetName: AVAssetExportPresetHighestQuality) else {

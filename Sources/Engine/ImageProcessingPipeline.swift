@@ -30,7 +30,7 @@ enum ImagePipelineError: LocalizedError {
     }
 }
 
-struct LoadedSourceImage {
+struct LoadedSourceImage: @unchecked Sendable {
     let ciImage: CIImage
     let temporaryConvertedDNGURL: URL?
     let isRAW: Bool
@@ -175,7 +175,8 @@ final class ImageProcessingPipeline {
             let filter = CIFilter.highlightShadowAdjust()
             filter.inputImage = image
             // CoreImage highlightAmount: 1.0 is default, lower pulls highlights down
-            filter.highlightAmount = Float(max(0.0, min(1.0, 1.0 + parameters.highlights / 100.0)))
+            let highlightAmount: Double = 1.0 + parameters.highlights / 100.0
+            filter.highlightAmount = Float(min(max(highlightAmount, 0), 1))
             // CoreImage shadowAmount: 0 is neutral, positive lifts shadows
             filter.shadowAmount = Float(parameters.shadows / 100.0)
             if let out = filter.outputImage { image = out }
@@ -236,12 +237,12 @@ final class ImageProcessingPipeline {
         // 9. 8-Band HSL Mixer (Metal Kernel)
         if !parameters.hsl.isZero, let hslKernel {
             let h = parameters.hsl
-            let h0_3 = CIVector(x: h.red.hue / 100.0, y: h.orange.hue / 100.0, z: h.yellow.hue / 100.0, w: h.green.hue / 100.0)
-            let h4_7 = CIVector(x: h.aqua.hue / 100.0, y: h.blue.hue / 100.0, z: h.purple.hue / 100.0, w: h.magenta.hue / 100.0)
-            let s0_3 = CIVector(x: h.red.saturation / 100.0, y: h.orange.saturation / 100.0, z: h.yellow.saturation / 100.0, w: h.green.saturation / 100.0)
-            let s4_7 = CIVector(x: h.aqua.saturation / 100.0, y: h.blue.saturation / 100.0, z: h.purple.saturation / 100.0, w: h.magenta.saturation / 100.0)
-            let l0_3 = CIVector(x: h.red.luminance / 100.0, y: h.orange.luminance / 100.0, z: h.yellow.luminance / 100.0, w: h.green.luminance / 100.0)
-            let l4_7 = CIVector(x: h.aqua.luminance / 100.0, y: h.blue.luminance / 100.0, z: h.purple.luminance / 100.0, w: h.magenta.luminance / 100.0)
+            let h0_3 = percentVector(h.red.hue, h.orange.hue, h.yellow.hue, h.green.hue)
+            let h4_7 = percentVector(h.aqua.hue, h.blue.hue, h.purple.hue, h.magenta.hue)
+            let s0_3 = percentVector(h.red.saturation, h.orange.saturation, h.yellow.saturation, h.green.saturation)
+            let s4_7 = percentVector(h.aqua.saturation, h.blue.saturation, h.purple.saturation, h.magenta.saturation)
+            let l0_3 = percentVector(h.red.luminance, h.orange.luminance, h.yellow.luminance, h.green.luminance)
+            let l4_7 = percentVector(h.aqua.luminance, h.blue.luminance, h.purple.luminance, h.magenta.luminance)
 
             if let out = hslKernel.apply(
                 extent: image.extent,
@@ -423,7 +424,9 @@ final class ImageProcessingPipeline {
             let absSin = abs(sin(radians))
             let w = originalExtent.width
             let h = originalExtent.height
-            let scale = max((w * absCos + h * absSin) / max(w, 1), (w * absSin + h * absCos) / max(h, 1))
+            let scaleX: CGFloat = (w * absCos + h * absSin) / max(w, 1)
+            let scaleY: CGFloat = (w * absSin + h * absCos) / max(h, 1)
+            let scale = max(scaleX, scaleY)
             transform = transform.scaledBy(x: scale, y: scale)
             transform = transform.translatedBy(x: -cx, y: -cy)
             result = result.transformed(by: transform).cropped(to: originalExtent)
@@ -454,6 +457,10 @@ final class ImageProcessingPipeline {
         }
 
         return result
+    }
+
+    private func percentVector(_ x: Double, _ y: Double, _ z: Double, _ w: Double) -> CIVector {
+        CIVector(x: CGFloat(x / 100), y: CGFloat(y / 100), z: CGFloat(z / 100), w: CGFloat(w / 100))
     }
 
     private func hsbToRGB(hueDegrees: Double) -> (r: CGFloat, g: CGFloat, b: CGFloat) {

@@ -1,5 +1,6 @@
 import CoreImage
 import Foundation
+import ImageIO
 import Photos
 
 enum ExportImageFormat: String, CaseIterable, Identifiable {
@@ -55,20 +56,21 @@ final class PhotoLibraryExporter {
 
         let srgb = CGColorSpace(name: CGColorSpace.sRGB)!
         let context = ImageProcessingPipeline.shared.ciContext
+        let qualityKey = CIImageRepresentationOption(rawValue: kCGImageDestinationLossyCompressionQuality as String)
         let data: Data?
         switch format {
         case .jpeg:
             data = context.jpegRepresentation(
                 of: rendered,
                 colorSpace: srgb,
-                options: [kCGImageDestinationLossyCompressionQuality as CIImageRepresentationOption: 0.95]
+                options: [qualityKey: 0.95]
             )
         case .heic:
             data = context.heifRepresentation(
                 of: rendered,
                 format: .RGBA8,
                 colorSpace: srgb,
-                options: [kCGImageDestinationLossyCompressionQuality as CIImageRepresentationOption: 0.92]
+                options: [qualityKey: 0.92]
             )
         }
 

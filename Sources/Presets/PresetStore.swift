@@ -41,12 +41,12 @@ final class PresetStore {
     var recipes: [StudioRecipe] = []
     var luts: [CubeLUTAsset] = []
 
-    static var appSupportDirectory: URL {
+    nonisolated static var appSupportDirectory: URL {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         return base.appendingPathComponent("Velox", isDirectory: true)
     }
 
-    static var lutsDirectory: URL {
+    nonisolated static var lutsDirectory: URL {
         appSupportDirectory.appendingPathComponent("LUTs", isDirectory: true)
     }
 
