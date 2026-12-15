@@ -2,7 +2,6 @@ import AVFoundation
 import AVKit
 import CoreImage
 import SwiftUI
-import UniformTypeIdentifiers
 
 enum EditorToolTab: String, CaseIterable, Identifiable {
     case recipes = "Rezepte"
@@ -76,8 +75,8 @@ struct StudioEditorView: View {
     @State private var exportSuccessMessage: String?
     @State private var showSaveRecipeAlert = false
     @State private var newRecipeName = ""
-    @State private var showXMPImporter = false
-    @State private var showCubeImporter = false
+    @State private var importKind: PresetImportKind = .xmp
+    @State private var showImporter = false
     @State private var renderTask: Task<Void, Never>?
 
     var body: some View {
@@ -177,22 +176,17 @@ struct StudioEditorView: View {
             }
         }
         .fileImporter(
-            isPresented: $showXMPImporter,
-            allowedContentTypes: [UTType(filenameExtension: "xmp") ?? .xml],
+            isPresented: $showImporter,
+            allowedContentTypes: [importKind.contentType],
             allowsMultipleSelection: false
         ) { result in
-            if case .success(let urls) = result, let url = urls.first {
+            guard case .success(let urls) = result, let url = urls.first else { return }
+            switch importKind {
+            case .xmp:
                 if let imported = try? presetStore.importXMP(from: url) {
                     applyRecipe(imported)
                 }
-            }
-        }
-        .fileImporter(
-            isPresented: $showCubeImporter,
-            allowedContentTypes: [UTType(filenameExtension: "cube") ?? .plainText],
-            allowsMultipleSelection: false
-        ) { result in
-            if case .success(let urls) = result, let url = urls.first {
+            case .cube:
                 if let lut = try? presetStore.importCubeLUT(from: url) {
                     commitUndoSnapshot()
                     parameters.creativeLUTID = lut.id
@@ -421,7 +415,8 @@ struct StudioEditorView: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 8) {
                 Button {
-                    showXMPImporter = true
+                    importKind = .xmp
+                    showImporter = true
                 } label: {
                     Label(".xmp", systemImage: "doc.badge.plus")
                         .font(.system(size: 12, weight: .medium))
@@ -433,7 +428,8 @@ struct StudioEditorView: View {
                 }
 
                 Button {
-                    showCubeImporter = true
+                    importKind = .cube
+                    showImporter = true
                 } label: {
                     Label(".cube LUT", systemImage: "cube")
                         .font(.system(size: 12, weight: .medium))

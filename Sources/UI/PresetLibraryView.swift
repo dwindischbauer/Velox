@@ -1,11 +1,10 @@
 import SwiftUI
-import UniformTypeIdentifiers
 
 struct PresetLibraryView: View {
     @Environment(PresetStore.self) private var presetStore
 
-    @State private var showXMPImporter = false
-    @State private var showCubeImporter = false
+    @State private var importKind: PresetImportKind = .xmp
+    @State private var showImporter = false
     @State private var renamingRecipe: StudioRecipe?
     @State private var renameText = ""
     @State private var errorMessage: String?
@@ -128,13 +127,15 @@ struct PresetLibraryView: View {
                 ToolbarItem(placement: .primaryAction) {
                     Menu {
                         Button {
-                            showXMPImporter = true
+                            importKind = .xmp
+                            showImporter = true
                         } label: {
                             Label(".xmp Preset importieren", systemImage: "doc.badge.plus")
                         }
 
                         Button {
-                            showCubeImporter = true
+                            importKind = .cube
+                            showImporter = true
                         } label: {
                             Label(".cube 3D-LUT importieren", systemImage: "cube")
                         }
@@ -146,30 +147,17 @@ struct PresetLibraryView: View {
                 }
             }
             .fileImporter(
-                isPresented: $showXMPImporter,
-                allowedContentTypes: [UTType(filenameExtension: "xmp") ?? .xml],
+                isPresented: $showImporter,
+                allowedContentTypes: [importKind.contentType],
                 allowsMultipleSelection: true
             ) { result in
                 if case .success(let urls) = result {
                     for url in urls {
                         do {
-                            try presetStore.importXMP(from: url)
-                            errorMessage = nil
-                        } catch {
-                            errorMessage = error.localizedDescription
-                        }
-                    }
-                }
-            }
-            .fileImporter(
-                isPresented: $showCubeImporter,
-                allowedContentTypes: [UTType(filenameExtension: "cube") ?? .plainText],
-                allowsMultipleSelection: true
-            ) { result in
-                if case .success(let urls) = result {
-                    for url in urls {
-                        do {
-                            try presetStore.importCubeLUT(from: url)
+                            switch importKind {
+                            case .xmp: try presetStore.importXMP(from: url)
+                            case .cube: try presetStore.importCubeLUT(from: url)
+                            }
                             errorMessage = nil
                         } catch {
                             errorMessage = error.localizedDescription
