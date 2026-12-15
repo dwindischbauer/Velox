@@ -1,0 +1,20 @@
+# Xcode & Build
+Velox.xcodeproj/
+build/
+DerivedData/
+Payload/
+*.ipa
+*.xcarchive
+
+# Vendored / Compiled GoPro GPR SDK
+Vendor/GPR/src/
+Vendor/GPR/build-ios/
+Vendor/GPR/lib/
+Vendor/GPR/include/
+Vendor/GPR/gpr.xcconfig
+
+# macOS / IDE
+.DS_Store
+*.xcuserstate
+xcuserdata/
+.swiftpm/

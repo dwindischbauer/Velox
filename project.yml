@@ -1,0 +1,107 @@
+name: Velox
+options:
+  bundleIdPrefix: com.velox
+  deploymentTarget:
+    iOS: "17.0"
+  xcodeVersion: "16.0"
+  createIntermediateGroups: true
+  defaultConfig: Release
+
+configs:
+  Debug: debug
+  Release: release
+
+configFiles:
+  Debug: Config/Base.xcconfig
+  Release: Config/Base.xcconfig
+
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    IPHONEOS_DEPLOYMENT_TARGET: "17.0"
+    TARGETED_DEVICE_FAMILY: "1"
+    SUPPORTS_MACCATALYST: NO
+    ENABLE_BITCODE: NO
+    CLANG_CXX_LANGUAGE_STANDARD: "c++17"
+    CLANG_CXX_LIBRARY: "libc++"
+    MTL_COMPILER_FLAGS: "-fcikernel"
+    MTLLINKER_FLAGS: "-cikernel"
+
+targets:
+  Velox:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: Sources
+      - path: Resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.velox.app
+        PRODUCT_NAME: Velox
+        MARKETING_VERSION: "1.0.0"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_OBJC_BRIDGING_HEADER: Sources/Bridge/Velox-Bridging-Header.h
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        CODE_SIGN_ALLOW_ENTITLEMENTS_MODIFICATION: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Velox
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: UIInterfaceOrientationPortrait
+        INFOPLIST_KEY_UIUserInterfaceStyle: Dark
+    info:
+      path: Resources/Info.plist
+      properties:
+        CFBundleDisplayName: Velox
+        CFBundleShortVersionString: "1.0.0"
+        CFBundleVersion: "1"
+        UIUserInterfaceStyle: Dark
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
+        NSBluetoothAlwaysUsageDescription: "Verbindet sich mit deiner GoPro, um das Kamera-WLAN zu aktivieren und Zugangsdaten auszulesen."
+        NSLocalNetworkUsageDescription: "Lädt RAW-Fotos und Videos direkt über das GoPro-WLAN herunter."
+        NSPhotoLibraryUsageDescription: "Speichert fertig entwickelte Fotos und Videos direkt in deiner Fotos-Mediathek."
+        NSPhotoLibraryAddUsageDescription: "Speichert fertig entwickelte Fotos und Videos direkt in deiner Fotos-Mediathek."
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: GoPro RAW Image
+            LSHandlerRank: Alternate
+            LSItemContentTypes:
+              - com.gopro.raw-image
+          - CFBundleTypeName: Adobe XMP Preset
+            LSHandlerRank: Alternate
+            LSItemContentTypes:
+              - com.adobe.xmp
+          - CFBundleTypeName: Cube 3D LUT
+            LSHandlerRank: Alternate
+            LSItemContentTypes:
+              - com.velox.cube-lut
+        UTImportedTypeDeclarations:
+          - UTTypeIdentifier: com.gopro.raw-image
+            UTTypeDescription: GoPro GPR RAW Image
+            UTTypeConformsTo:
+              - public.camera-raw-image
+              - public.data
+            UTTypeTagSpecification:
+              public.filename-extension:
+                - gpr
+                - GPR
+          - UTTypeIdentifier: com.adobe.xmp
+            UTTypeDescription: Adobe XMP Preset
+            UTTypeConformsTo:
+              - public.xml
+              - public.text
+            UTTypeTagSpecification:
+              public.filename-extension:
+                - xmp
+                - XMP
+          - UTTypeIdentifier: com.velox.cube-lut
+            UTTypeDescription: 3D Cube LUT
+            UTTypeConformsTo:
+              - public.plain-text
+            UTTypeTagSpecification:
+              public.filename-extension:
+                - cube
+                - CUBE

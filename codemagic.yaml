@@ -1,0 +1,41 @@
+workflows:
+  ios-sideload-unsigned:
+    name: Velox iOS Unsigned IPA (AltStore / SideStore)
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    environment:
+      xcode: latest
+    scripts:
+      - name: Install build tools
+        script: |
+          brew install xcodegen cmake || true
+      - name: Build GoPro GPR SDK for iOS arm64
+        script: |
+          chmod +x scripts/build_gpr_ios.sh
+          ./scripts/build_gpr_ios.sh
+      - name: Generate Xcode project
+        script: |
+          xcodegen generate
+      - name: Build unsigned Release app
+        script: |
+          xcodebuild \
+            -project Velox.xcodeproj \
+            -scheme Velox \
+            -configuration Release \
+            -sdk iphoneos \
+            -arch arm64 \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" \
+            build
+      - name: Package unsigned IPA
+        script: |
+          rm -rf build/Payload build/Velox-unsigned.ipa
+          mkdir -p build/Payload
+          cp -R build/DerivedData/Build/Products/Release-iphoneos/Velox.app build/Payload/
+          cd build
+          zip -r Velox-unsigned.ipa Payload
+    artifacts:
+      - build/Velox-unsigned.ipa

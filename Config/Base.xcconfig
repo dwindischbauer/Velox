@@ -1,0 +1,4 @@
+HEADER_SEARCH_PATHS = $(inherited) $(SRCROOT)/Vendor/GPR/include
+LIBRARY_SEARCH_PATHS = $(inherited) $(SRCROOT)/Vendor/GPR/lib
+OTHER_LDFLAGS = $(inherited) -lc++ -lz
+#include? "../Vendor/GPR/gpr.xcconfig"
